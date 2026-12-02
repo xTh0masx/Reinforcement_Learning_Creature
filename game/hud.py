@@ -119,7 +119,8 @@ class Hud:
         self.clock.setText(f"Zeit {int(t // 3600):d}:{int(t // 60) % 60:02d}:{int(t % 60):02d}   "
                            f"Tempo x{sim.speed:g}" + ("   PAUSE" if sim.paused else ""))
         self.message.setText(sim.message)
-        self.hint.setText("" if player.captured else "Klicke ins Fenster, um zu steuern")
+        if not self.hint.isHidden():
+            self.hint.setText("" if player.captured else "Klicke ins Fenster, um zu steuern")
         lens = base.cam.node().getLens()
         tot = {}
         for cid, c in status["creatures"].items():

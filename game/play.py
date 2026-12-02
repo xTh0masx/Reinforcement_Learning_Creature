@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--wait", type=float, default=6.0, help="seconds of simulation before the screenshot")
     ap.add_argument("--follow", default=None, help="screenshot: follow this creature id")
     ap.add_argument("--size", default="1600x900")
+    ap.add_argument("--orbit", default=None, help="screenshot with --follow: camera angle around the creature, deg,pitch,dist")
+    ap.add_argument("--clean", action="store_true", help="screenshot: no help text, no click hint, no crosshair")
     ap.add_argument("--grass", action="store_true", help="grass tufts on the green ground (off by default)")
     ap.add_argument("--quality", choices=["medium", "high"], default="medium",
                     help="medium: shadow map 2048, 2x anti-aliasing; high: 4096, 4x")
@@ -100,7 +102,13 @@ def main():
     if args.follow:
         player.follow = args.follow
         player.orbit_dist = 4.0 if "myrranox" in args.follow else 6.0
+        if args.orbit:
+            player.orbit_yaw, player.orbit_pitch, player.orbit_dist = (float(v) for v in args.orbit.split(","))
     hud = Hud(base, world, sim)
+    if args.clean:
+        for n in (hud.help, hud.dot):
+            n.hide()
+        hud.hint.hide()
     show_help = [True]
 
     def toggle_follow():
