@@ -230,7 +230,7 @@ def only_base_color(np_):
 
 # ---------------------------------------------------------------------------------------------------- world
 class World:
-    def __init__(self, base, habitat, seed=3, off=(), shadow_res=2048):
+    def __init__(self, base, habitat, seed=3, off=(), shadow_res=2048, on=()):
         self.base = base
         self.hab = habitat
         self.rng = np.random.default_rng(seed)
@@ -309,7 +309,7 @@ class World:
         self.sizes = json.load(open(os.path.join(ASSETS, "env", "sizes.json")))
         if "plants" not in off:
             self._place_everything()
-        if "grass" not in off:
+        if "grass" in on:            # grass tufts: off by default (owner's choice); the green ground stays
             self._grass(blades)
 
     # ------------------------------------------------------------------------------------------------ helpers
@@ -460,11 +460,11 @@ class World:
         for p in self._scatter(170, inside, 2.2, keep_clear):
             z = self._zone(p)
             if z == "dc":
-                self.place(rng.choice(["fern_02", "shrub_03", "shrub_04", "grass_medium_01"]), *p, scale=rng.uniform(0.6, 1.1))
+                self.place(rng.choice(["fern_02", "shrub_03", "shrub_04"]), *p, scale=rng.uniform(0.6, 1.1))
             elif z == "myrranox":
                 self.place(rng.choice(["namaqualand_rocks_01", "shrub_04", "dead_quiver_trunk"]), *p, scale=rng.uniform(0.6, 1.0))
             elif rng.random() < 0.5:
-                self.place(rng.choice(["shrub_03", "grass_medium_01", "namaqualand_rocks_01"]), *p, scale=rng.uniform(0.6, 1.0))
+                self.place(rng.choice(["shrub_03", "namaqualand_rocks_01"]), *p, scale=rng.uniform(0.6, 1.0))
 
         # a few stones round the water hole
         for k in range(7):

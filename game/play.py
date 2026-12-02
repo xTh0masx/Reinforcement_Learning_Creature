@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--wait", type=float, default=6.0, help="seconds of simulation before the screenshot")
     ap.add_argument("--follow", default=None, help="screenshot: follow this creature id")
     ap.add_argument("--size", default="1600x900")
+    ap.add_argument("--grass", action="store_true", help="grass tufts on the green ground (off by default)")
     ap.add_argument("--quality", choices=["medium", "high"], default="medium",
                     help="medium: shadow map 2048, 2x anti-aliasing; high: 4096, 4x")
     ap.add_argument("--bench", type=int, default=0, help="screenshot mode: also time this many frames")
@@ -67,7 +68,8 @@ def main():
     print("building the world ...", flush=True)
     sim = Simulation(seed=args.seed)
     sim.start(wait=False)               # separate process: loads the brains while the world is built
-    world = World(base, sim.habitat, off=args.off.split(","), shadow_res=4096 if args.quality == "high" else 2048)
+    world = World(base, sim.habitat, off=args.off.split(","), shadow_res=4096 if args.quality == "high" else 2048,
+                  on=("grass",) if args.grass else ())
     while sim.info is None:
         sim.poll(block=True)
     print("loading the creatures ...", flush=True)
