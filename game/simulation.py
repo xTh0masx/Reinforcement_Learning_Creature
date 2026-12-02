@@ -21,7 +21,11 @@ LEAD = 0.3                                  # s the simulation runs ahead of the
 # Myrranox: its walking brain v10 tops out at ~1.2 m/s, the navigation limit of 1.2 m/s only got ~1.05 m/s out of it;
 # asking for 1.5 m/s gets the full ~1.2 m/s. It also recovers 2.5x faster from fatigue.
 GAME_SPECIES = {"myrranox": {"max_speed": 1.5, "fatigue_recovery": 0.025, "fatigue_rest_recovery": 0.075}}
-GAME_PREY = {"wander_speed": 0.10, "flee_speed": 0.22}     # was 0.15 / 0.35 m/s
+GAME_PREY = {"wander_speed": 0.10, "flee_speed": 0.22,     # was 0.15 / 0.35 m/s
+             "per_territory": 14, "neutral": 8}             # was 5 / 3 - enough for seven predators
+PREY_RETURN = (40.0, 90.0)          # s: prey eaten in its own territory comes back (in training it was gone for good)
+COUNTS = {"myrranox": 5, "dc": 2}   # creatures in the game
+NAMES = {"myrranox": "Myrranox", "dc": "DC"}
 
 
 # ------------------------------------------------------------------------------------------------- simulation process
@@ -29,7 +33,8 @@ def _status(env, t):
     return {"t": t,
             "creatures": {c.id: {"species": c.species.name, "pos": c.pos.copy(), "heading": c.heading,
                                  "hunger": c.hunger, "fatigue": c.fatigue, "activity": c.activity,
-                                 "prey": c.stats["prey_caught"], "starving": c.starve_steps > 0}
+                                 "prey": c.stats["prey_caught"], "starving": c.starve_steps > 0,
+                                 "deaths": c.stats.get("deaths", 0)}
                           for c in env.creatures},
             "prey": [(p.copy(), h, a) for p, h, a in zip(env.prey_pos, env.prey_heading, env.prey_alive)]}
 
@@ -42,51 +47,69 @@ def _engine(out, clock, speed, paused, stop, seed):
     from sim.creature_env import STARVE_LIMIT_STEPS
     from sim.habitat import Habitat
     from sim.physics_world import PhysicsWorld
+    from sim.creature_env import CreatureEnv
+    from sim.nav_brain import NavBrain
     habitat = Habitat.load(HABITAT)
-    generation = 0
+    generation = 1
+    rng = np.random.default_rng(seed)
+    # one CreatureEnv runs everybody: the first Myrranox is its "ego", all others bring their own predator brain
+    brain = NavBrain(record_world.PREDATORS["myrranox"])
+    obs_version = 1 if brain.model.observation_space.shape[0] == 81 else 2
+    others = [{"species": sp, "brain": record_world.PREDATORS[sp]}
+              for sp, n in COUNTS.items() for _ in range(n - (1 if sp == "myrranox" else 0))]
+    env = CreatureEnv("myrranox", others=others, obs_version=obs_version, habitat_path=HABITAT)
+    env.habitat.prey.update(GAME_PREY)
+    for c in env.creatures:
+        if c.species.name in GAME_SPECIES:
+            c.species = dataclasses.replace(c.species, **GAME_SPECIES[c.species.name])
+    obs, _ = env.reset(seed=seed)
+    world = PhysicsWorld([{"id": c.id, "species": c.species.name, "loco": record_world.WALKERS[c.species.name],
+                           "pos": tuple(c.pos), "yaw": c.heading} for c in env.creatures],
+                         habitat, seed=seed, passive=True)
+    for c in env.creatures:                       # the walking body must accept the faster commands too
+        body = world.bodies[c.id]
+        body.top_speed = max(body.top_speed, c.species.max_speed)
+    names = {mujoco.mj_id2name(world.model, mujoco.mjtObj.mjOBJ_BODY, i): i for i in range(world.model.nbody)}
+    out.put(("day", generation, {"ids": world.ids,
+                                 "species": {i: world.bodies[i].species_name for i in world.ids},
+                                 "specs": {i: world.bodies[i].body for i in world.ids},
+                                 "body_ids": names},
+             (0.0, world.data.xpos.copy(), world.data.xquat.copy()), _status(env, 0.0)))
+    t = 0.0
+    message_until = 0.0
     while not stop.value:
-        generation += 1
-        env, brain, obs = record_world.make_env("myrranox", "dc", seed, HABITAT)
-        env.habitat.prey.update(GAME_PREY)
+        if paused.value or t > clock.value + LEAD * max(1.0, speed.value):
+            time.sleep(0.003)
+            continue
+        action = brain(obs)
+        others = env.other_actions()
         for c in env.creatures:
-            if c.species.name in GAME_SPECIES:
-                c.species = dataclasses.replace(c.species, **GAME_SPECIES[c.species.name])
-        world = PhysicsWorld([{"id": c.id, "species": c.species.name, "loco": record_world.WALKERS[c.species.name],
-                               "pos": tuple(c.pos), "yaw": c.heading} for c in env.creatures],
-                             habitat, seed=seed, passive=True)
-        for c in env.creatures:                       # the walking body must accept the faster commands too
-            body = world.bodies[c.id]
-            body.top_speed = max(body.top_speed, c.species.max_speed)
-        names = {mujoco.mj_id2name(world.model, mujoco.mjtObj.mjOBJ_BODY, i): i for i in range(world.model.nbody)}
-        out.put(("day", generation, {"ids": world.ids,
-                                     "species": {i: world.bodies[i].species_name for i in world.ids},
-                                     "specs": {i: world.bodies[i].body for i in world.ids},
-                                     "body_ids": names},
-                 (0.0, world.data.xpos.copy(), world.data.xquat.copy()), _status(env, 0.0)))
-        t = 0.0
-        while not stop.value:
-            if paused.value or t > clock.value + LEAD * max(1.0, speed.value):
-                time.sleep(0.003)
-                continue
-            action = brain(obs)
-            others = env.other_actions()
-            for c in env.creatures:
-                v, w, _ = env.command(action if c is env.ego else others[c.id], c)
-                world.set_command(c.id, v, w)
-            t0, frames = world.t, []
-            state = world.step(on_control=lambda tt: frames.append(
-                (t + tt - t0, world.data.xpos.copy(), world.data.xquat.copy())))
-            obs, _, _, _, _ = env.step(action, bodies=state, actions=others)
-            t += 0.1
-            out.put(("step", frames, _status(env, t)))
-            dead = [c for c in env.creatures if c.starve_steps >= STARVE_LIMIT_STEPS]
-            if dead:
-                name = {"myrranox": "Der Myrranox", "dc": "Der DC"}[dead[0].species.name]
-                out.put(("message", f"{name} ist verhungert - ein neuer Tag beginnt ..."))
-                time.sleep(4.0)
-                out.put(("message", ""))
-                seed += 1
-                break
+            v, w, _ = env.command(action if c is env.ego else others[c.id], c)
+            world.set_command(c.id, v, w)
+        t0, frames = world.t, []
+        state = world.step(on_control=lambda tt: frames.append(
+            (t + tt - t0, world.data.xpos.copy(), world.data.xquat.copy())))
+        obs, _, _, _, _ = env.step(action, bodies=state, actions=others)
+        t += 0.1
+        out.put(("step", frames, _status(env, t)))
+        # prey eaten in its own territory returns after a while (training: gone for good)
+        gone = ~env.prey_alive & np.isinf(env.prey_respawn)
+        env.prey_respawn[gone] = rng.uniform(*PREY_RETURN, size=int(gone.sum()))
+        # a starved creature collapses and a new one of its kind appears in its territory
+        for c in env.creatures:
+            if c.starve_steps >= STARVE_LIMIT_STEPS:
+                n = int(c.id.rsplit("_", 1)[1]) + 1
+                out.put(("message", f"{NAMES[c.species.name]} {n} ist verhungert - ein neuer kommt in sein Revier"))
+                message_until = t + 5.0
+                p = env.habitat.random_free_point(rng, margin=1.0, region=c.home)
+                h = float(rng.uniform(-np.pi, np.pi))
+                c.pos, c.heading, c.speed, c.turn_rate = p, h, 0.0, 0.0
+                c.hunger, c.fatigue, c.starve_steps = 0.3, 0.1, 0
+                c.stats["deaths"] = c.stats.get("deaths", 0) + 1
+                world.obs[c.id], _ = world.bodies[c.id].reset(options={"command": (0.0, 0.0), "pos": tuple(p), "yaw": h})
+        if message_until and t > message_until:
+            out.put(("message", ""))
+            message_until = 0.0
 
 
 # ------------------------------------------------------------------------------------------------- game side

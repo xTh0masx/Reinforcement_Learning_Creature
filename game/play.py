@@ -30,6 +30,8 @@ def main():
     ap.add_argument("--wait", type=float, default=6.0, help="seconds of simulation before the screenshot")
     ap.add_argument("--follow", default=None, help="screenshot: follow this creature id")
     ap.add_argument("--size", default="1600x900")
+    ap.add_argument("--quality", choices=["medium", "high"], default="medium",
+                    help="medium: shadow map 2048, 2x anti-aliasing; high: 4096, 4x")
     ap.add_argument("--bench", type=int, default=0, help="screenshot mode: also time this many frames")
     ap.add_argument("--off", default="", help="tests: comma list of parts to leave out (shadows, grass, plants, sim, msaa)")
     args = ap.parse_args()
@@ -38,7 +40,7 @@ def main():
         window-title Endemic Creatures
         win-size {w} {h}
         framebuffer-multisample {0 if "msaa" in args.off else 1}
-        multisamples {0 if "msaa" in args.off else 4}
+        multisamples {0 if "msaa" in args.off else (4 if args.quality == "high" else 2)}
         sync-video true
         audio-library-name null
         gl-version 3 3
@@ -65,7 +67,7 @@ def main():
     print("building the world ...", flush=True)
     sim = Simulation(seed=args.seed)
     sim.start(wait=False)               # separate process: loads the brains while the world is built
-    world = World(base, sim.habitat, off=args.off.split(","))
+    world = World(base, sim.habitat, off=args.off.split(","), shadow_res=4096 if args.quality == "high" else 2048)
     while sim.info is None:
         sim.poll(block=True)
     print("loading the creatures ...", flush=True)
@@ -100,14 +102,19 @@ def main():
     show_help = [True]
 
     def toggle_follow():
+        """F: the nearest creature first, then the next one each press, after the last back to free flight."""
         ids = list(views)
         if player.follow is None:
-            player.follow = ids[1] if "dc" in ids[1] else ids[0]
+            st = sim.status["creatures"]
+            player.follow = min(ids, key=lambda i: (st[i]["pos"][0] - player.pos.x) ** 2 + (st[i]["pos"][1] - player.pos.y) ** 2)
+            first[0] = player.follow
         else:
-            i = ids.index(player.follow)
-            player.follow = ids[i + 1] if i + 1 < len(ids) else None
+            nxt = ids[(ids.index(player.follow) + 1) % len(ids)]
+            player.follow = None if nxt == first[0] else nxt
         player.orbit_yaw = 0.0
         player.orbit_dist = 4.0 if player.follow and "myrranox" in player.follow else 6.0
+
+    first = [None]
 
     def cycle_time():
         sim.speed = {1.0: 2.0, 2.0: 4.0}.get(sim.speed, 1.0)

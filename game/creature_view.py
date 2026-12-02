@@ -76,24 +76,30 @@ class CreatureView:
         depth = lambda b: 0 if not self.parent_of.get(b) else 1 + depth(self.parent_of[b])
         self.bones.sort(key=depth)
 
+        # everything per bone as arrays: one batched update per frame (7 creatures x ~25 bones)
+        n = len(self.bones)
+        self._idx = np.array([self.body_id[b] for b in self.bones])
+        shift = np.repeat(np.eye(4)[None], n, 0)
+        shift[:, :3, 3] = -np.array([self.origin[b] for b in self.bones])
+        self._rest = shift @ np.array([self.rest_world[b] for b in self.bones])       # T(-o) * W_rest
+        pos = {b: k for k, b in enumerate(self.bones)}
+        self._par = np.array([pos.get(self.parent_of.get(b), -1) for b in self.bones])
+        # a parent bone without a physics body keeps its rest pose
+        self._par_rest = np.array([self.rest_world[self.parent_of[b]] if self.parent_of.get(b) and self.parent_of[b] not in pos
+                                   else np.eye(4) for b in self.bones])
+        self._ctrl = [self.ctrl[b] for b in self.bones]
+
     def update(self, xpos, xquat):
         """xpos (nbody, 3) and xquat (nbody, 4, w x y z) of the MuJoCo world - live data or an interpolated snapshot."""
-        world = {}
-        for bone in self.bones:
-            i = self.body_id[bone]
-            w, x, y, z = xquat[i]
-            m = np.eye(4)
-            m[:3, :3] = [[1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
-                         [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
-                         [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)]]
-            m[:3, 3] = xpos[i]
-            t = np.eye(4)
-            t[:3, 3] = -self.origin[bone]
-            world[bone] = m @ t @ self.rest_world[bone]
-        for bone in self.bones:
-            p = self.parent_of.get(bone)
-            pw = world.get(p) if p else None
-            if p and pw is None:
-                pw = self.rest_world[p]
-            local = np.linalg.inv(pw) @ world[bone] if p else world[bone]
-            self.ctrl[bone].setMat(_panda(local))
+        w, x, y, z = xquat[self._idx].T
+        m = np.zeros((len(w), 4, 4))
+        m[:, 0, 0], m[:, 0, 1], m[:, 0, 2] = 1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)
+        m[:, 1, 0], m[:, 1, 1], m[:, 1, 2] = 2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)
+        m[:, 2, 0], m[:, 2, 1], m[:, 2, 2] = 2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)
+        m[:, :3, 3] = xpos[self._idx]
+        m[:, 3, 3] = 1.0
+        world = m @ self._rest
+        pw = np.where((self._par >= 0)[:, None, None], world[np.maximum(self._par, 0)], self._par_rest)
+        local = np.linalg.inv(pw) @ world          # root bones: pw = identity
+        for c, mat in zip(self._ctrl, local.transpose(0, 2, 1).reshape(len(local), 16).tolist()):
+            c.setMat(LMatrix4f(*mat))

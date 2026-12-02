@@ -23,7 +23,7 @@ float shadow_at(vec4 view_pos, vec3 n) {
     if (p.x < 0.0 || p.x > 1.0 || p.y < 0.0 || p.y > 1.0) return 1.0;
     float bias = 0.0006 + 0.0012 * (1.0 - clamp(dot(n, sun_dir), 0.0, 1.0));
     float s = 0.0;
-    float texel = 1.0 / 4096.0;
+    float texel = 1.0 / float(textureSize(p3d_LightSource[0].shadowMap, 0).x);
     for (int i = -1; i <= 1; i++)
         for (int j = -1; j <= 1; j++)
             s += texture(p3d_LightSource[0].shadowMap, vec3(p.xy + vec2(i, j) * texel * 1.2, p.z - bias));

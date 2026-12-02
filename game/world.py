@@ -230,7 +230,7 @@ def only_base_color(np_):
 
 # ---------------------------------------------------------------------------------------------------- world
 class World:
-    def __init__(self, base, habitat, seed=3, off=()):
+    def __init__(self, base, habitat, seed=3, off=(), shadow_res=2048):
         self.base = base
         self.hab = habitat
         self.rng = np.random.default_rng(seed)
@@ -263,7 +263,8 @@ class World:
         # sun + shadows
         dl = DirectionalLight("sun")
         dl.setColor((1, 1, 1, 1))
-        dl.setShadowCaster("shadows" not in off, 4096, 4096)
+        dl.setShadowCaster("shadows" not in off, shadow_res, shadow_res)
+        self.shadow_res = shadow_res
         dl.setCameraMask(SHADOW_MASK)
         lens = dl.getLens()
         lens.setFilmSize(70, 70)
@@ -532,7 +533,7 @@ class World:
         if f.length() > 1e-3:
             f.normalize()
         c = Vec3(cam_pos.x, cam_pos.y, 0) + f * (self.shadow_size * 0.35)
-        texel = self.shadow_size / 4096
+        texel = self.shadow_size / self.shadow_res
         c = Vec3(round(c.x / texel) * texel, round(c.y / texel) * texel, 0)
         self.sun_np.setPos(c + self.sun_dir * 150)
         self.sun_np.lookAt(c)

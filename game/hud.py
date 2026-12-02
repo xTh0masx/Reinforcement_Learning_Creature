@@ -17,7 +17,7 @@ COLOR = {"myrranox": (0.95, 0.62, 0.28, 1), "dc": (0.55, 0.75, 0.95, 1)}
 HEAD_UP = {"myrranox": 1.3, "dc": 2.3}
 GOLD = (0.93, 0.83, 0.58, 1)
 HELP = ("W A S D  bewegen     Maus  umsehen     Leertaste  hoch     Strg  runter     Shift  schnell\n"
-        "F  Kreatur folgen     T  Zeit x1 / x2 / x4     P  Pause     H  Hilfe     Esc  Maus freigeben")
+        "F  Kreatur folgen (nochmal: nächste)     T  Zeit x1 / x2 / x4     P  Pause     H  Hilfe     Esc  Maus freigeben")
 
 
 def _card(parent, l, r, b, t, color):
@@ -44,9 +44,9 @@ class Bar:
 
 
 class Plate:
-    def __init__(self, parent, species):
+    def __init__(self, parent, species, label):
         self.root = parent.attachNewNode("plate")
-        self.name = OnscreenText(NAMES[species], parent=self.root, pos=(0, 0.06), scale=0.042, fg=COLOR[species],
+        self.name = OnscreenText(label, parent=self.root, pos=(0, 0.06), scale=0.042, fg=COLOR[species],
                                  shadow=(0, 0, 0, 0.8), mayChange=True)
         self.act = OnscreenText("", parent=self.root, pos=(0, 0.027), scale=0.026, fg=(1, 1, 1, 0.9),
                                 shadow=(0, 0, 0, 0.8), mayChange=True)
@@ -116,18 +116,19 @@ class Hud:
         base = self.base
         sim = self.sim
         t = sim.clock
-        self.clock.setText(f"Tag {sim.generation}   {int(t // 60):02d}:{int(t % 60):02d}   "
-                           f"Zeit x{sim.speed:g}" + ("   PAUSE" if sim.paused else ""))
+        self.clock.setText(f"Zeit {int(t // 3600):d}:{int(t // 60) % 60:02d}:{int(t % 60):02d}   "
+                           f"Tempo x{sim.speed:g}" + ("   PAUSE" if sim.paused else ""))
         self.message.setText(sim.message)
         self.hint.setText("" if player.captured else "Klicke ins Fenster, um zu steuern")
         lens = base.cam.node().getLens()
-        parts = []
+        tot = {}
         for cid, c in status["creatures"].items():
             sp = c["species"]
-            parts.append(f"{NAMES[sp]}: {c['prey']} Beute")
+            n, prey, dead = tot.get(sp, (0, 0, 0))
+            tot[sp] = (n + 1, prey + c["prey"], dead + c.get("deaths", 0))
             pl = self.plates.get(cid)
             if pl is None:
-                pl = self.plates[cid] = Plate(base.aspect2d, sp)
+                pl = self.plates[cid] = Plate(base.aspect2d, sp, f"{NAMES[sp]} {int(cid.rsplit('_', 1)[1]) + 1}")
             pl.hunger.set(c["hunger"])
             pl.fatigue.set(c["fatigue"])
             act = ACTIVITY.get(c["activity"], c["activity"])
@@ -152,7 +153,8 @@ class Hud:
                                                    shadow=(0, 0, 0, 1))
             mx, my = self._map_xy(*c["pos"])
             m.setPos(mx, my - 0.015)
-        self.score.setText("     ".join(parts))
+        self.score.setText("     ".join(f"{n} {NAMES[sp]}: {prey} Beute, {dead} verhungert"
+                                        for sp, (n, prey, dead) in tot.items()))
         prey = status["prey"]
         while len(self.prey_marks) < len(prey):
             self.prey_marks.append(OnscreenText(".", parent=self.map_root, scale=0.06, fg=(0.9, 0.2, 0.2, 1)))
