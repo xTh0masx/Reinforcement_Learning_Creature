@@ -10,7 +10,7 @@ import math
 import os
 
 import numpy as np
-from panda3d.core import (BitMask32, CompassEffect, DirectionalLight, Filename, Geom, GeomNode, GeomTriangles,
+from panda3d.core import (BitMask32, CompassEffect, LODNode, DirectionalLight, Filename, Geom, GeomNode, GeomTriangles,
                           GeomVertexArrayFormat, GeomVertexData, GeomVertexFormat, InternalName, Material, NodePath,
                           SamplerState, Shader, TextureAttrib, TransparencyAttrib, Vec3)
 
@@ -347,24 +347,39 @@ class World:
         w.hide(SHADOW_MASK)
         self.water = w
 
-    def model(self, name):
-        if name not in self.models:
-            m = self.base.loader.loadModel(fpath(os.path.join(ASSETS, "env", f"{name}.glb")))
+    def model(self, name, lod=0):
+        key = name if lod == 0 else f"{name}_lod1"
+        if key not in self.models:
+            path = os.path.join(ASSETS, "env", f"{key}.glb")
+            if lod and not os.path.exists(path):
+                return self.model(name)
+            m = self.base.loader.loadModel(fpath(path))
             m.setTwoSided(True)
             only_base_color(m)
+            if any(k in name for k in ("tree", "shrub", "fern", "grass", "bush")):
+                m.setShaderInput("mode", 1)        # foliage: softer light through the leaves
             m.clearModelNodes()
             m.flattenStrong()
-            self.models[name] = m
-        return self.models[name]
+            self.models[key] = m
+        return self.models[key]
 
     def place(self, name, x, y, scale=1.0, yaw=None, sink=0.05, tilt=0.0, parent=None):
-        m = self.model(name).copyTo(parent or self.root)
+        """One plant / rock: the detailed model near the camera, its light version (an eighth of the faces) further
+        away; the switch distance grows with the object's size."""
         s = self.sizes[name]
-        m.setScale(scale)
-        m.setHpr(self.rng.uniform(0, 360) if yaw is None else yaw, self.rng.uniform(-tilt, tilt), self.rng.uniform(-tilt, tilt))
+        size = scale * max(s["max"][i] - s["min"][i] for i in range(3))
         z = self.terrain.height_at(x, y) if abs(x) > HALF - 0.5 or abs(y) > HALF - 0.5 else 0.0
-        m.setPos(x, y, z - s["min"][2] * scale - sink * scale * max(s["max"][2] - s["min"][2], 0.2))
-        return m
+        lod = LODNode(f"{name}_lod")
+        holder = (parent or self.root).attachNewNode(lod)
+        holder.setPos(x, y, z - s["min"][2] * scale - sink * scale * max(s["max"][2] - s["min"][2], 0.2))
+        hpr = (self.rng.uniform(0, 360) if yaw is None else yaw, self.rng.uniform(-tilt, tilt), self.rng.uniform(-tilt, tilt))
+        near = 14.0 + 1.6 * size
+        for level, (far_d, near_d) in enumerate(((near, 0.0), (260.0, near))):
+            m = self.model(name, level).copyTo(holder)
+            m.setScale(scale)
+            m.setHpr(*hpr)
+            lod.addSwitch(far_d, near_d)
+        return holder
 
     def _scatter(self, n, region, min_dist, avoid=()):
         """n random points from region(rng) -> (x, y) or None, kept min_dist apart and away from avoid [(x, y, r)]."""
@@ -425,16 +440,15 @@ class World:
             return (x, y) if inner <= d <= outer else None
         for p in self._scatter(70, lambda r: ring(r, -6.0, -1.5), 5.0, keep_clear):
             if self._zone(p) == "dc" or (self._zone(p) == "neutral" and p[0] + p[1] > 0):
-                self.place(rng.choice(["island_tree_02", "island_tree_02", "shrub_02", "rock_moss_set_01", "tree_stump_01",
-                                       "dead_tree_trunk"]), *p,
-                           scale=rng.uniform(1.2, 2.0))
+                name = rng.choice(["jacaranda_tree", "jacaranda_tree", "shrub_02", "rock_moss_set_01", "tree_stump_01",
+                                   "dead_tree_trunk"])
+                self.place(name, *p, scale=rng.uniform(0.22, 0.32) if name == "jacaranda_tree" else rng.uniform(1.2, 2.0))
             else:
                 self.place(rng.choice(["quiver_tree_01", "quiver_tree_02", "namaqualand_boulder_04", "dead_quiver_trunk",
                                        "namaqualand_boulder_02"]), *p, scale=rng.uniform(1.1, 1.8), tilt=4)
         for p in self._scatter(140, lambda r: ring(r, 6.0, 70.0), 9.0):
             if p[0] + p[1] > 0:
-                self.place(rng.choice(["island_tree_02", "jacaranda_tree", "island_tree_02"]), *p,
-                           scale=rng.uniform(2.0, 3.2) if rng.random() < 0.7 else rng.uniform(0.35, 0.5))
+                self.place("jacaranda_tree", *p, scale=rng.uniform(0.3, 0.55))
             else:
                 self.place(rng.choice(["quiver_tree_01", "quiver_tree_02", "namaqualand_boulder_04"]), *p,
                            scale=rng.uniform(1.8, 3.0))

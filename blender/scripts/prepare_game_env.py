@@ -24,6 +24,11 @@ BUDGET = {  # faces per model
 }
 
 
+LOD1_RATIO = 1 / 8
+LOD1_MIN_FACES = 500
+LEAF_KEEP = 1 / 3         # crowns of loose leaf cards: keep a third (an eighth looked bare)
+
+
 def clear():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -71,6 +76,30 @@ def main():
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f"{name}.glb"), export_format="GLB", use_selection=True,
                                   export_image_format="JPEG", export_jpeg_quality=88, export_yup=True)
         print(f"ENV {name}: {total} -> {after} faces, size {[round(h - l, 2) for l, h in zip(lo, hi)]}")
+        # far version (level of detail 1): an eighth of the faces, drawn beyond ~35 m
+        for o in meshes:
+            r = max(LOD1_RATIO, min(1.0, LOD1_MIN_FACES / max(after, 1)))
+            if r < 0.999 and len(o.data.polygons) > 50:
+                m = o.modifiers.new("dec1", "DECIMATE")
+                m.ratio = r
+                bpy.context.view_layer.objects.active = o
+                bpy.ops.object.modifier_apply(modifier=m.name)
+        want = max(LOD1_MIN_FACES, int(after * LOD1_RATIO))
+        now = sum(len(o.data.polygons) for o in meshes)
+        if now > 2 * want:       # loose leaf cards cannot be collapsed: keep a random share of them (sparser crown)
+            import random
+            import bmesh
+            rnd = random.Random(0)
+            keep = max(want / now, LEAF_KEEP)
+            for o in meshes:
+                bm = bmesh.new()
+                bm.from_mesh(o.data)
+                bmesh.ops.delete(bm, geom=[f for f in bm.faces if rnd.random() > keep], context="FACES")
+                bm.to_mesh(o.data)
+                bm.free()
+        bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, f"{name}_lod1.glb"), export_format="GLB",
+                                  use_selection=True, export_image_format="JPEG", export_jpeg_quality=80, export_yup=True)
+        print(f"    lod1: {sum(len(o.data.polygons) for o in meshes)} faces")
     with open(os.path.join(OUT, "sizes.json"), "w") as f:
         json.dump(sizes, f, indent=1)
 

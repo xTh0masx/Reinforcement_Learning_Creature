@@ -37,7 +37,7 @@ def _status(env, t):
 def _engine(out, clock, speed, paused, stop, seed):
     import mujoco
     import torch
-    torch.set_num_threads(2)
+    torch.set_num_threads(1)
     import record_world
     from sim.creature_env import STARVE_LIMIT_STEPS
     from sim.habitat import Habitat

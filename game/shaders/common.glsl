@@ -34,10 +34,12 @@ vec3 light(vec3 albedo_lin, vec3 n, vec3 world_pos, vec4 view_pos, float rough, 
     float ndl = dot(n, sun_dir);
     float diff = clamp((ndl + wrap) / (1.0 + wrap), 0.0, 1.0);
     float sh = shadow_at(view_pos, n);
+    if (wrap > 0.4) sh = 0.5 + 0.5 * sh;          // foliage: light shines through the crown
     vec3 v = normalize(cam_pos - world_pos);
     vec3 h = normalize(v + sun_dir);
     float spec = pow(clamp(dot(n, h), 0.0, 1.0), mix(80.0, 6.0, rough)) * (1.0 - rough) * 0.6;
     vec3 amb = mix(ground_ambient, sky_ambient, n.z * 0.5 + 0.5);
+    if (wrap > 0.4) amb = sky_ambient * 1.2;
     return albedo_lin * (amb + sun_color * diff * sh) + sun_color * spec * sh * step(0.0, ndl);
 }
 
