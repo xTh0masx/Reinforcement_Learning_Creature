@@ -34,6 +34,7 @@ def main():
     ap.add_argument("--video", default=None, help="screenshot mode: record a clip (.mp4) instead of one picture")
     ap.add_argument("--seconds", type=float, default=10.0, help="length of the --video clip")
     ap.add_argument("--clean", action="store_true", help="screenshot: no help text, no click hint, no crosshair")
+    ap.add_argument("--nohud", action="store_true", help="screenshot / video: no on-screen display at all")
     ap.add_argument("--grass", action="store_true", help="grass tufts on the green ground (off by default)")
     ap.add_argument("--quality", choices=["medium", "high"], default="medium",
                     help="medium: shadow map 2048, 2x anti-aliasing; high: 4096, 4x")
@@ -107,6 +108,8 @@ def main():
         if args.orbit:
             player.orbit_yaw, player.orbit_pitch, player.orbit_dist = (float(v) for v in args.orbit.split(","))
     hud = Hud(base, world, sim)
+    if args.nohud:
+        base.aspect2d.hide()
     if args.clean:
         for n in (hud.help, hud.dot):
             n.hide()
