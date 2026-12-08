@@ -1,0 +1,26 @@
+<section id="belohnung-jagd">
+<p class="eyebrow r" style="--i:0">Berechnung · Jagd-Gehirn</p>
+<h2 class="r" style="--i:1">So wird Jagen belohnt</h2>
+<div class="hunt">
+<table class="hunt-table r" style="--i:2">
+<tr><th style="width:44%">Ereignis</th><th style="width:36%">Punkte</th><th>Wann</th></tr>
+<tr><td>Beute gefangen</td><td>+1,0 × Hunger</td><td>je Fang</td></tr>
+<tr><td>Satt sein</td><td>+0,01 × (1 − Hunger)</td><td>alle 0,1 s</td></tr>
+<tr><td>Näher an die Beute</td><td>Φ neu − Φ alt</td><td>alle 0,1 s</td></tr>
+<tr><td>Müde am Ruheplatz ausruhen</td><td>+0,02</td><td>alle 0,1 s</td></tr>
+<tr><td>Eindringling vertrieben</td><td>+0,5</td><td>je Mal</td></tr>
+<tr><td>Außerhalb des Reviers</td><td>−0,01 × (1 + d/10 m), max. × 3</td><td>alle 0,1 s</td></tr>
+<tr><td>Im fremden Revier</td><td>−0,01</td><td>alle 0,1 s</td></tr>
+<tr><td>Gegen ein Hindernis</td><td>−0,5</td><td>je Stoß</td></tr>
+<tr><td>Hunger bei 100 %</td><td>−0,02</td><td>alle 0,1 s</td></tr>
+<tr><td>Verhungert (60 s bei 100 %)</td><td>−5, Ende</td><td>einmal</td></tr>
+</table>
+<div class="phi-card r" style="--i:3">
+<p class="eyebrow">Die Führung zur Beute</p>
+<p class="eq">Φ = −2 · Hunger · d / 30 m</p>
+<p class="small">d = Abstand zur nächsten sichtbaren Beute, höchstens 30 m. Je hungriger, desto mehr lohnt sich jeder Meter näher.</p>
+<p class="small">Potential-Shaping: Es zeigt den Weg, ändert aber nicht, was am Ende das beste Verhalten ist.</p>
+</div>
+</div>
+<aside>Das Jagd-Gehirn bekommt zehnmal pro Sekunde Punkte. Das Wichtigste: ein Fang bringt einen Punkt mal Hunger – wer hungrig ist, profitiert mehr. Satt sein bringt laufend etwas. Damit das Gehirn überhaupt die Beute findet, gibt es eine Führung: das Potential Phi. Je hungriger und je näher an der Beute, desto besser; belohnt wird die Änderung von Phi. Dieses Potential-Shaping zeigt den Weg, ohne das beste Verhalten zu verändern. Strafen gibt es für das Verlassen des Reviers, für Stöße gegen Hindernisse und für Hunger; Verhungern beendet die Episode mit minus fünf.</aside>
+</section>

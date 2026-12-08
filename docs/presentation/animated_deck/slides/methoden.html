@@ -1,0 +1,24 @@
+<section id="methoden">
+<p class="eyebrow r" style="--i:0">Die RL-Methoden</p>
+<h2 class="r" style="--i:1">PPO und vier Zusätze</h2>
+<div class="meth">
+<div class="ppo-card r" style="--i:2">
+<p class="eyebrow">PPO · Proximal Policy Optimization</p>
+<p class="eq">L(θ) = E[ min( r·Â , clip(r, 1−ε, 1+ε)·Â ) ]</p>
+<p class="eq-def">r = π<i>neu</i>(a|s) / π<i>alt</i>(a|s)   ·   ε = 0,2</p>
+<p class="eq-def">Â = Vorteil der Aktion, geschätzt mit GAE (λ = 0,95)</p>
+<p class="small ppo-text">Actor-Critic: Der <b>Actor</b> wählt die Bewegung, der <b>Critic</b> schätzt, wie gut die Lage ist. Die Clip-Grenze hält jeden Lernschritt klein, damit ein gutes Gehirn nicht plötzlich alles vergisst.</p>
+<div class="hyper">
+<p class="small"><b>Lauf-Gehirn:</b> 2 × 256 Neuronen, 8 Welten parallel, Lernrate 0,0003, γ = 0,99</p>
+<p class="small"><b>Jagd-Gehirn:</b> 2 × 128 Neuronen, Lernrate 0,0003, γ = 0,995</p>
+</div>
+</div>
+<div class="addons">
+<div class="addon fragment"><p class="addon-k amber">Spiegel-Symmetrie</p><p class="small">Zusatz-Verlust: Eine gespiegelte Lage muss gespiegelt beantwortet werden – w · ‖μ(spiegel(s)) − spiegel(μ(s))‖²</p></div>
+<div class="addon fragment"><p class="addon-k amber">Curriculum</p><p class="small">Strafen erst nach und nach einblenden; erst gehen, dann traben, dann sprinten</p></div>
+<div class="addon fragment"><p class="addon-k amber">Schrittgenerator + Korrektur</p><p class="small">Myrranox v10: Der Dreifuss-Takt ist vorgegeben, das Gehirn lernt nur die Korrekturen</p></div>
+<div class="addon fragment"><p class="addon-k amber">Normierung</p><p class="small">Beobachtungen und Belohnungen werden laufend auf Mittelwert 0 und Streuung 1 gebracht</p></div>
+</div>
+</div>
+<aside>Der Lernalgorithmus ist PPO, Proximal Policy Optimization, ein Actor-Critic-Verfahren. Der Actor wählt die Bewegung, der Critic schätzt, wie gut die Lage ist. r ist das Verhältnis von neuer zu alter Wahrscheinlichkeit einer Aktion, Â der Vorteil – wie viel besser die Aktion war als erwartet, geschätzt mit GAE. Die Clip-Grenze von 20 Prozent verhindert zu große Lernschritte. Dazu kamen vier eigene Zusätze, Klick für Klick: Spiegel-Symmetrie als Zusatz-Verlust, damit linke und rechte Beine gleich lernen; ein Curriculum, das Strafen langsam einblendet und Tempo stufenweise steigert; beim Myrranox ein Schrittgenerator, der den Takt vorgibt, während das Gehirn nur Korrekturen lernt; und eine laufende Normierung von Beobachtungen und Belohnungen.</aside>
+</section>
