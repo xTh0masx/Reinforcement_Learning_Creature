@@ -31,6 +31,8 @@ def main():
     ap.add_argument("--follow", default=None, help="screenshot: follow this creature id")
     ap.add_argument("--size", default="1600x900")
     ap.add_argument("--orbit", default=None, help="screenshot with --follow: camera angle around the creature, deg,pitch,dist")
+    ap.add_argument("--video", default=None, help="screenshot mode: record a clip (.mp4) instead of one picture")
+    ap.add_argument("--seconds", type=float, default=10.0, help="length of the --video clip")
     ap.add_argument("--clean", action="store_true", help="screenshot: no help text, no click hint, no crosshair")
     ap.add_argument("--grass", action="store_true", help="grass tufts on the green ground (off by default)")
     ap.add_argument("--quality", choices=["medium", "high"], default="medium",
@@ -143,9 +145,10 @@ def main():
 
     clock = ClockObject.getGlobalClock()
     elapsed = [0.0]
+    fixed_dt = [None]                    # --video: every frame advances exactly 1/25 s of game time
 
     def frame(task):
-        dt = min(clock.getDt(), 0.1)
+        dt = fixed_dt[0] or min(clock.getDt(), 0.1)
         elapsed[0] += dt
         sim.advance(dt)
         pose = sim.pose_at(sim.clock)
@@ -188,6 +191,23 @@ def main():
             base.taskMgr.step()
         from panda3d.core import Filename
         base.win.saveScreenshot(Filename.fromOsSpecific(os.path.abspath(args.shot)))
+        if args.video:
+            import imageio.v2 as imageio
+            import numpy as np
+            fps = 25
+            fixed_dt[0] = 1.0 / fps
+            writer = imageio.get_writer(args.video, fps=fps, codec="libx264", quality=8, pixelformat="yuv420p",
+                                        macro_block_size=8)
+            for i in range(int(args.seconds * fps)):
+                while sim.t < sim.clock + fixed_dt[0] + 0.05:     # let the simulation stay ahead of the picture
+                    sim.poll()
+                    time.sleep(0.002)
+                base.taskMgr.step()
+                tex = base.win.getScreenshot()
+                img = np.frombuffer(tex.getRamImageAs("RGB").getData(), np.uint8)
+                writer.append_data(img.reshape(tex.getYSize(), tex.getXSize(), 3)[::-1])
+            writer.close()
+            print("video", args.video)
         if args.bench:
             if "sim" in args.off:
                 sim.paused = True
