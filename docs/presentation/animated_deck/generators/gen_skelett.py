@@ -69,18 +69,21 @@ slide = f"""<section id="skelett" class="forest">
 <div class="sk-col r" style="--i:2">
 <p class="sk-title amber">Myrranox · von oben</p>
 {myr_svg}
-<p class="sk-big"><b>18 Motoren:</b> 6 Beine mit je 3 Gelenken</p>
+<p class="sk-big"><b>18 Motoren:</b> 6 Beine × 3 Gelenke</p>
+<p class="sk-h r" style="--i:4"><b class="sk-a">Anfang:</b> grobe Formen statt des echten Körpers</p>
+<p class="sk-h r" style="--i:5"><b class="red">Problem:</b> Hinterleib zu schwer (54 %) – lief wie eine Schubkarre</p>
+<p class="sk-h r" style="--i:6"><b class="sk-g">Lösung:</b> Körper aus dem Modell, Hinterleib 23 % – Insektengang</p>
 </div>
 <div class="sk-col r" style="--i:3">
 <p class="sk-title blue">DC · von der Seite</p>
 {dc_svg}
-<p class="sk-big"><b>29 Motoren:</b> 4 Beine und 2 Arme mit je 4 Gelenken, dazu Rücken und Hals</p>
+<p class="sk-big"><b>29 Motoren:</b> 6 Gliedmassen × 4 Gelenke, Rücken, Hals</p>
+<p class="sk-h r" style="--i:7"><b class="sk-a">Anfang:</b> 4 Beine, Arme starr, Gelenke von einem Seitenbild</p>
+<p class="sk-h r" style="--i:8"><b class="red">Problem:</b> kopflastig (Handstand), Handgelenk 10 cm falsch</p>
+<p class="sk-h r" style="--i:9"><b class="sk-g">Lösung:</b> 218 echte Teile, Arme mit Motoren, Hand öffnet sich</p>
 </div>
 </div>
-<div class="sk-legend r" style="--i:4">
-<div class="sk-li"><div class="sk-dot"></div><p class="small">Gelenk mit Motor, vom Gehirn gesteuert</p></div>
-</div>
-<aside>So sind die beiden Tiere gebaut. Jeder Punkt ist ein Gelenk mit Motor, das das Gehirn bewegt. Das Myrranox hat sechs Beine mit je drei Gelenken, also 18 Motoren. Der DC hat vier Beine und zwei kleine Arme mit je vier Gelenken, dazu Gelenke im Rücken und im Hals, zusammen 29 Motoren. Mehr Gelenke heisst: mehr, was das Gehirn gleichzeitig lernen muss.</aside>
+<aside>So sind die beiden Tiere gebaut, und so hat sich ihr Skelett entwickelt. Jeder Punkt ist ein Gelenk mit Motor. Das Myrranox hat 18 Motoren. Am Anfang bestand sein Körper aus groben Formen, und der Hinterleib trug 54 Prozent des Gewichts – es kippte nach hinten und lief wie eine Schubkarre. Mit einem Körper aus dem echten Modell und nur noch 23 Prozent im Hinterleib lernte es den Insektengang. Der DC hat 29 Motoren. Am Anfang hatte er nur vier bewegliche Beine, die Arme waren starr, und die Gelenkpunkte stammten von einem einzigen Seitenbild. Er war kopflastig und machte einen Handstand, und sein Handgelenk sass 10 Zentimeter zu hoch – die Hand konnte sich nie öffnen. Heute besteht sein Körper aus 218 Teilen des echten Modells, die Arme haben Motoren, und die Hand öffnet sich.</aside>
 </section>
 """
 open(os.path.join(DECK, "slides", "skelett.html"), "w", encoding="utf-8", newline="\n").write(slide)
@@ -99,6 +102,9 @@ if ".sk-wrap" not in css:
 .sk-title { font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; }
 .sk-f { color: var(--ink); }
 .sk-big { font-size: 30px; line-height: 1.35; color: var(--ink); }
+.sk-h { font-size: 26px; line-height: 1.35; color: var(--soft); }
+.sk-a { color: var(--ink); }
+.sk-g { color: #8FC4A8; }
 .sk-legend { display: flex; gap: 40px; margin-top: 18px; align-items: center; }
 .sk-li { display: flex; gap: 12px; align-items: center; }
 .sk-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); }
