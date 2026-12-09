@@ -39,7 +39,7 @@ for pts in legs:
 m.append(bones([(390, 180), (570, 180)], 5))
 for (h, p1, p2, f) in legs:
     m += [motor(*h, A), motor(*p1, A), motor(*p2, A)]
-m += [spring(392, 180, A), spring(582, 180, A)]
+m += []
 myr_svg = f'<svg width="760" height="360" viewBox="0 0 760 360">{"".join(m)}</svg>'
 
 # DC from the side: chest + rear body on an actuated spine, neck (3 motors) + head, tail on springs,
@@ -55,7 +55,7 @@ d.append(bones([(520, 230), (525, 275), (505, 308), (540, 330)]))        # front
 d.append(bones([(585, 215), (615, 250), (655, 238), (685, 258)], 6))     # arm
 d.append(bones([(300, 170), (480, 170)], 5))                              # spine
 d += [motor(565, 150, B), motor(620, 108, B), motor(385, 170, B, 12)]
-d += [spring(205, 160, B), spring(125, 185, B)]
+d += []
 d += [motor(230, 225, B, 12), motor(210, 270, B), motor(255, 305, B)]
 d += [motor(520, 230, B, 12), motor(525, 275, B), motor(505, 308, B)]
 d += [motor(585, 215, B, 12), motor(615, 250, B), motor(655, 238, B)]
@@ -70,20 +70,17 @@ slide = f"""<section id="skelett" class="forest">
 <p class="sk-title amber">Myrranox · von oben</p>
 {myr_svg}
 <p class="sk-big"><b>18 Motoren:</b> 6 Beine mit je 3 Gelenken</p>
-<p class="sk-big">Kopf und Hinterleib schwingen frei mit</p>
 </div>
 <div class="sk-col r" style="--i:3">
 <p class="sk-title blue">DC · von der Seite</p>
 {dc_svg}
 <p class="sk-big"><b>29 Motoren:</b> 4 Beine und 2 Arme mit je 4 Gelenken, dazu Rücken und Hals</p>
-<p class="sk-big">Der Schwanz schwingt frei mit</p>
 </div>
 </div>
 <div class="sk-legend r" style="--i:4">
-<div class="sk-li"><div class="sk-dot"></div><p class="small">Motor: vom Gehirn gesteuert</p></div>
-<div class="sk-li"><div class="sk-ring"></div><p class="small">Feder: schwingt nur mit</p></div>
+<div class="sk-li"><div class="sk-dot"></div><p class="small">Gelenk mit Motor, vom Gehirn gesteuert</p></div>
 </div>
-<aside>So sind die beiden Tiere gebaut. Jeder gefüllte Punkt ist ein Gelenk mit Motor, das das Gehirn bewegt. Jeder leere Punkt ist eine Feder, die einfach mitschwingt. Das Myrranox hat sechs Beine mit je drei Gelenken, also 18 Motoren; Kopf und Hinterleib schwingen frei mit. Der DC hat vier Beine und zwei kleine Arme mit je vier Gelenken, dazu bewegliche Gelenke im Rücken und im Hals, zusammen 29 Motoren; der Schwanz schwingt frei mit. Mehr Gelenke heisst: mehr, was das Gehirn gleichzeitig lernen muss.</aside>
+<aside>So sind die beiden Tiere gebaut. Jeder Punkt ist ein Gelenk mit Motor, das das Gehirn bewegt. Das Myrranox hat sechs Beine mit je drei Gelenken, also 18 Motoren. Der DC hat vier Beine und zwei kleine Arme mit je vier Gelenken, dazu Gelenke im Rücken und im Hals, zusammen 29 Motoren. Mehr Gelenke heisst: mehr, was das Gehirn gleichzeitig lernen muss.</aside>
 </section>
 """
 open(os.path.join(DECK, "slides", "skelett.html"), "w", encoding="utf-8", newline="\n").write(slide)
