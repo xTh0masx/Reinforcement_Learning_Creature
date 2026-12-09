@@ -1,0 +1,84 @@
+{
+  "v": 5,
+  "attachments": {},
+  "cover": "cover",
+  "createdOnFiles": {
+    "at": "2026-12-08T15:24:42Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "faces": {
+    "dm-sans": {
+      "family": "DM Sans",
+      "href": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap"
+    },
+    "oswald": {
+      "family": "Oswald",
+      "href": "https://fonts.googleapis.com/css2?family=Oswald:wght@400..700&display=swap"
+    }
+  },
+  "format": {
+    "shared": [
+      "project/deck.css"
+    ],
+    "v": 1
+  },
+  "lists": "css",
+  "order": [
+    "cover",
+    "idee",
+    "gehirne",
+    "lernen",
+    "belohnung-lauf",
+    "belohnung-jagd",
+    "methoden",
+    "stillstand",
+    "pannen",
+    "gewicht",
+    "trittmuster",
+    "myr",
+    "dc-rhythmus",
+    "dc",
+    "lernkurve",
+    "werkzeuge",
+    "lektionen",
+    "ende",
+    "anhang",
+    "f-lauf",
+    "f-jagd",
+    "f-ppo",
+    "f-test",
+    "bewertung",
+    "zeiten",
+    "wolf"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Die Idee: zwei erfundene Raubtiere, die alles selbst lernen",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "Der Ansatz: zwei Gehirne pro Tier, Werkzeuge und Lernalgorithmus",
+      "start": "gehirne"
+    },
+    "s3": {
+      "description": "Was schiefging: Stillstand, Pannen und der Fehler im Körper",
+      "start": "stillstand"
+    },
+    "s4": {
+      "before": null,
+      "description": "Die Ergebnisse: Laufrhythmus, fertige Lauf-Gehirne und Lernkurve",
+      "start": "trittmuster"
+    },
+    "s5": {
+      "before": null,
+      "description": "Was ich gelernt habe",
+      "start": "werkzeuge"
+    },
+    "s6": {
+      "description": "Anhang: Zusatzfolien für Fragen",
+      "start": "anhang"
+    }
+  },
+  "title": "Endemic Creatures – animiert"
+}
