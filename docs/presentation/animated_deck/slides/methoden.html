@@ -1,6 +1,6 @@
 <section id="methoden">
-<p class="eyebrow r" style="--i:0">Die RL-Methoden</p>
-<h2 class="r" style="--i:1">PPO und vier Zusätze</h2>
+<p class="eyebrow r" style="--i:0">Die RL-Methode</p>
+<h2 class="r" style="--i:1">PPO: Lernen in kleinen Schritten</h2>
 <div class="meth">
 <div class="ppo-card r" style="--i:2">
 <p class="eyebrow">PPO · Proximal Policy Optimization</p>
@@ -13,12 +13,13 @@
 <p class="small"><b>Jagd-Gehirn:</b> 2 × 128 Neuronen, Lernrate 0,0003, γ = 0,995</p>
 </div>
 </div>
-<div class="addons">
-<div class="addon fragment"><p class="addon-k amber">Spiegel-Symmetrie</p><p class="small">Zusatz-Verlust: Eine gespiegelte Lage muss gespiegelt beantwortet werden – w · ‖μ(spiegel(s)) − spiegel(μ(s))‖²</p></div>
-<div class="addon fragment"><p class="addon-k amber">Curriculum</p><p class="small">Strafen erst nach und nach einblenden; erst gehen, dann traben, dann sprinten</p></div>
-<div class="addon fragment"><p class="addon-k amber">Schrittgenerator + Korrektur</p><p class="small">Myrranox v10: Der Dreifuss-Takt ist vorgegeben, das Gehirn lernt nur die Korrekturen</p></div>
-<div class="addon fragment"><p class="addon-k amber">Normierung</p><p class="small">Beobachtungen und Belohnungen werden laufend auf Mittelwert 0 und Streuung 1 gebracht</p></div>
+<div class="pl-steps">
+<p class="pl-title r" style="--i:3">Eine Lernrunde</p>
+<div class="pl-step fragment"><p class="step-n">1</p><div><p class="pl-k">Ausprobieren</p><p class="small">8 Welten laufen gleichzeitig, je 512 Schritte: 4096 Versuche</p></div></div>
+<div class="pl-step fragment"><p class="step-n">2</p><div><p class="pl-k">Bewerten</p><p class="small">Der Critic sagt, was zu erwarten war. Â = besser oder schlechter?</p></div></div>
+<div class="pl-step fragment"><p class="step-n">3</p><div><p class="pl-k">Verbessern</p><p class="small">Gute Bewegungen wahrscheinlicher machen – höchstens ±20 %</p></div></div>
+<div class="pl-step fragment"><p class="step-n">4</p><div><p class="pl-k">Wiederholen</p><p class="small">Tausende Runden: bis 20 Millionen Schritte je Gehirn</p></div></div>
 </div>
 </div>
-<aside>Der Lernalgorithmus ist PPO, Proximal Policy Optimization, ein Actor-Critic-Verfahren. Der Actor wählt die Bewegung, der Critic schätzt, wie gut die Lage ist. r ist das Verhältnis von neuer zu alter Wahrscheinlichkeit einer Aktion, Â der Vorteil – wie viel besser die Aktion war als erwartet, geschätzt mit GAE. Die Clip-Grenze von 20 Prozent verhindert zu grosse Lernschritte. Dazu kamen vier eigene Zusätze, Klick für Klick: Spiegel-Symmetrie als Zusatz-Verlust, damit linke und rechte Beine gleich lernen; ein Curriculum, das Strafen langsam einblendet und Tempo stufenweise steigert; beim Myrranox ein Schrittgenerator, der den Takt vorgibt, während das Gehirn nur Korrekturen lernt; und eine laufende Normierung von Beobachtungen und Belohnungen.</aside>
+<aside>Der Lernalgorithmus ist PPO, Proximal Policy Optimization, ein Actor-Critic-Verfahren. Der Actor wählt die Bewegung, der Critic schätzt, wie gut die Lage ist. r ist das Verhältnis von neuer zu alter Wahrscheinlichkeit einer Aktion, Â der Vorteil – wie viel besser die Aktion war als erwartet, geschätzt mit GAE. Die Clip-Grenze von 20 Prozent verhindert zu grosse Lernschritte. Rechts eine Lernrunde, Klick für Klick: Erstens ausprobieren – acht Welten laufen gleichzeitig, je 512 Schritte. Zweitens bewerten – der Critic sagt, was zu erwarten war, und daraus folgt der Vorteil. Drittens verbessern – gute Bewegungen werden wahrscheinlicher, aber höchstens um 20 Prozent. Viertens wiederholen – tausende Runden, beim DC bis 20 Millionen Schritte.</aside>
 </section>
