@@ -69,26 +69,21 @@ slide = f"""<section id="skelett" class="forest">
 <div class="sk-col r" style="--i:2">
 <p class="sk-title amber">Myrranox · von oben</p>
 {myr_svg}
-<p class="small sk-f"><b>18 Motoren:</b> 6 Beine × 3 Gelenke, je bis 20 Nm</p>
-<p class="small sk-f"><b>Federnd:</b> Kopf und Hinterleib, ohne Motor</p>
-<p class="small sk-f"><b>8 kg</b>, Hinterleib 23 % des Gewichts (vorher 54 %)</p>
-<p class="small sk-f">Das Gehirn sieht <b>79 Messwerte</b></p>
+<p class="sk-big"><b>18 Motoren:</b> 6 Beine mit je 3 Gelenken</p>
+<p class="sk-big">Kopf und Hinterleib schwingen frei mit</p>
 </div>
 <div class="sk-col r" style="--i:3">
 <p class="sk-title blue">DC · von der Seite</p>
 {dc_svg}
-<p class="small sk-f"><b>29 Motoren:</b> 4 Beine + 2 Arme × 4, Wirbelsäule 2, Hals 3</p>
-<p class="small sk-f"><b>Federnd:</b> der Schwanz, ohne Motor</p>
-<p class="small sk-f"><b>60 kg</b>, bis 150 Nm · 218 Physik-Teile · Hand öffnet bis 250°</p>
-<p class="small sk-f">Das Gehirn sieht <b>112 Messwerte</b></p>
+<p class="sk-big"><b>29 Motoren:</b> 4 Beine und 2 Arme mit je 4 Gelenken, dazu Rücken und Hals</p>
+<p class="sk-big">Der Schwanz schwingt frei mit</p>
 </div>
 </div>
 <div class="sk-legend r" style="--i:4">
-<div class="sk-li"><div class="sk-dot"></div><p class="small">Motor – vom Gehirn gesteuert</p></div>
-<div class="sk-li"><div class="sk-ring"></div><p class="small">Feder – nur Physik</p></div>
-<p class="small sk-f">Blender-Skelett = Physik-Gelenke: darum bewegen die Gehirne die Modelle direkt.</p>
+<div class="sk-li"><div class="sk-dot"></div><p class="small">Motor: vom Gehirn gesteuert</p></div>
+<div class="sk-li"><div class="sk-ring"></div><p class="small">Feder: schwingt nur mit</p></div>
 </div>
-<aside>Hier die Skelette, wie die Physik sie sieht. Ein gefüllter Punkt ist ein Motor, den das Gehirn steuert, ein leerer Punkt eine Feder, die nur durch die Physik mitschwingt. Das Myrranox, von oben: sechs Beine mit je drei Gelenken, also 18 Motoren mit je bis zu 20 Newtonmeter. Kopf und Hinterleib hängen an Federn. Es wiegt 8 Kilogramm; der Hinterleib trägt nach der Korrektur 23 statt 54 Prozent des Gewichts. Das Gehirn bekommt 79 Messwerte. Der DC, von der Seite: vier Beine und zwei T-Rex-Arme mit je vier Gelenken, dazu zwei Gelenke in der Wirbelsäule und drei im Hals – 29 Motoren mit bis zu 150 Newtonmeter. Der Schwanz schwingt an Federn mit. Er wiegt 60 Kilogramm, sein Körper besteht aus 218 Teilen des echten Modells, und die Hand öffnet sich bis 250 Grad, seit das Handgelenk an der richtigen Stelle sitzt. Sein Gehirn bekommt 112 Messwerte. Wichtig: Das Blender-Skelett sitzt auf denselben Gelenkpunkten wie die Physik. Darum können die Gehirne die Modelle in Blender und im Spiel direkt bewegen.</aside>
+<aside>So sind die beiden Tiere gebaut. Jeder gefüllte Punkt ist ein Gelenk mit Motor, das das Gehirn bewegt. Jeder leere Punkt ist eine Feder, die einfach mitschwingt. Das Myrranox hat sechs Beine mit je drei Gelenken, also 18 Motoren; Kopf und Hinterleib schwingen frei mit. Der DC hat vier Beine und zwei kleine Arme mit je vier Gelenken, dazu bewegliche Gelenke im Rücken und im Hals, zusammen 29 Motoren; der Schwanz schwingt frei mit. Mehr Gelenke heisst: mehr, was das Gehirn gleichzeitig lernen muss.</aside>
 </section>
 """
 open(os.path.join(DECK, "slides", "skelett.html"), "w", encoding="utf-8", newline="\n").write(slide)
@@ -106,6 +101,7 @@ if ".sk-wrap" not in css:
 .sk-col { flex: 1; display: flex; flex-direction: column; gap: 6px; }
 .sk-title { font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif; font-size: 36px; font-weight: 600; text-transform: uppercase; }
 .sk-f { color: var(--ink); }
+.sk-big { font-size: 30px; line-height: 1.35; color: var(--ink); }
 .sk-legend { display: flex; gap: 40px; margin-top: 18px; align-items: center; }
 .sk-li { display: flex; gap: 12px; align-items: center; }
 .sk-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); }
