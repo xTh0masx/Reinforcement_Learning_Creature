@@ -334,5 +334,15 @@ section.divider .lead { margin-top: 24px; }
 .tl-v { font-size: 24px; color: var(--soft); text-align: center; white-space: nowrap; }
 .tl-note { margin-top: 32px; }
 
-/* appendix formula slides */
-.fm-note { position: absolute; left: 128px; top: 872px; width: 1664px; }
+/* appendix formula slides v2: explanation in click steps */
+.fm-steps { position: absolute; display: flex; flex-direction: column; gap: 22px; }
+.fm-row { flex-direction: row; gap: 40px; }
+.fm-row .fm-step { flex: 1; }
+.fm-step { border-left: 5px solid var(--line); padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.fm-k { font-size: 30px; font-weight: 700; color: var(--ink); }
+.fm-t { font-size: 26px; line-height: 1.35; color: var(--soft); }
+.fm-t b { color: var(--ink); }
+.fm-amb { border-left-color: var(--amber); }
+.fm-blu { border-left-color: var(--blue); }
+.fm-red { border-left-color: var(--red); }
+.fm-grn { border-left-color: #8FC4A8; }

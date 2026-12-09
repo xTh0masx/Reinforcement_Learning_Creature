@@ -1,52 +1,32 @@
 <section id="f-lauf" class="forest">
 <p class="eyebrow r" style="--i:0">Anhang · Formel 1</p>
-<h2 class="r" style="--i:1">Lauf-Belohnung in Aktion</h2>
-<x-embed aria-label="Animation: Der Punkt läuft auf der Glockenkurve der Tempo-Treue. Rechts werden fünf Fälle durchgespielt: läuft gut, steht still, zu schnell, wackelt, Sturz. Balken zeigen T, den Ähnlichkeits-Faktor, Q, das Produkt und zum Vergleich den Mittelwert." style="position:absolute; left:128px; top:300px; width:1664px; height:540px"><!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif}svg{display:block}</style></head><body><svg id="s" width="1664" height="540" viewBox="0 0 1664 540"></svg><script>
-const W=1664,NS='http://www.w3.org/2000/svg';const S=document.getElementById('s');
+<h2 class="r" style="--i:1">Lauf-Belohnung: alles muss stimmen</h2>
+<x-embed aria-label="Glockenkurve der Tempo-Treue bei Soll 0,6 Meter pro Sekunde: genau richtig 1,0, bei 0,5 Meter pro Sekunde 0,94, bei 1,0 Meter pro Sekunde 0,37, im Stillstand 0,11." style="position:absolute; left:128px; top:300px; width:1000px; height:540px"><!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif}svg{display:block}</style></head><body><svg id="s" width="1000" height="540" viewBox="0 0 1000 540"></svg><script>
+const NS='http://www.w3.org/2000/svg';const S=document.getElementById('s');
 function E(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||S).appendChild(e);return e}
 function T(x,y,s,sz,c,anc,w){const e=E('text',{x:x,y:y,'font-size':sz||26,fill:c||INK,'text-anchor':anc||'start','font-weight':w||400});e.textContent=s;return e}
-function A(e,a){for(const k in a)e.setAttribute(k,a[k])}
-const INK='#ECE7D9',SOFT='#AFC2BA',AMB='#E59A1E',BLU='#86AEE6',RED='#E0624F',GRN='#8FC4A8',GRID='rgba(236,231,217,.16)';
+const INK='#ECE7D9',SOFT='#AFC2BA',AMB='#E59A1E',BLU='#86AEE6',RED='#E0624F',GRN='#8FC4A8',GRID='rgba(236,231,217,.16)',BG='#1C302A';
 const de=(v,d)=>(d===undefined?v.toFixed(2):v.toFixed(d)).replace('.',',').replace('-','−');
-const sg=(v,d)=>(v>=0?'+':'')+de(v,d);
-const ease=t=>t<=0?0:t>=1?1:(t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2);
-const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-let t0=null;function loop(f){function k(ts){if(t0===null)t0=ts;f((ts-t0)/1000);requestAnimationFrame(k)}f(0);requestAnimationFrame(k)}
+function curve(f,x0,x1,X,Y,c,w,dash){let d='';for(let i=0;i<=120;i++){const v=x0+(x1-x0)*i/120;d+=(d?'L':'M')+X(v).toFixed(1)+' '+Y(f(v)).toFixed(1)}
+ const a={d:d,fill:'none',stroke:c,'stroke-width':w||6};if(dash)a['stroke-dasharray']=dash;return E('path',a)}
+function dot(x,y,c,r){return E('circle',{cx:x,cy:y,r:r||14,fill:c,stroke:BG,'stroke-width':4})}
 
-const X0=110,X1=760,Y0=410,Y1=95,vx=v=>X0+(v/1.2)*(X1-X0),ty=t=>Y0-(Y0-Y1)*t,Tf=v=>Math.exp(-Math.pow((v-.6)/.4,2));
-T(40,36,'T = exp(−(Δv/τ)²)  ·  τ = 0,5·|v_soll| + 0,1 = 0,4 m/s',26,INK,'start',700);
-[0,.5,1].forEach(t=>{E('line',{x1:X0,x2:X1,y1:ty(t),y2:ty(t),stroke:GRID,'stroke-width':2});T(X0-14,ty(t)+9,de(t,1),24,SOFT,'end')});
-[0,.3,.6,.9,1.2].forEach(v=>T(vx(v),446,de(v,1),24,SOFT,'middle'));
-T((X0+X1)/2,488,'Ist-Tempo in m/s (Soll 0,6)',24,SOFT,'middle');
-E('line',{x1:vx(.6),x2:vx(.6),y1:Y0,y2:Y1-10,stroke:SOFT,'stroke-width':2,'stroke-dasharray':'8 8'});
-let d='';for(let v=0;v<=1.2001;v+=.01)d+=(d?'L':'M')+vx(v).toFixed(1)+' '+ty(Tf(v)).toFixed(1);
-E('path',{d:d,fill:'none',stroke:BLU,'stroke-width':6});
-const yt=ty(Math.exp(-1));E('line',{x1:vx(.6),x2:vx(1.0),y1:yt,y2:yt,stroke:SOFT,'stroke-width':2});T(vx(.8),yt-10,'τ',26,SOFT,'middle');
-const dot=E('circle',{r:14,fill:AMB,stroke:'#1C302A','stroke-width':4});const dl=T(0,0,'',28,AMB,'middle',700);
-const RX=900,BX=1190,BW=330;
-const scen=T(RX,40,'',30,AMB,'start',700);
-const rows=[['T · Tempo-Treue',112,BLU],['0,2 + 0,8 · Ä',182,AMB],['Q · Qualität',252,RED]];
-const bars=rows.map(r=>{T(RX,r[1]+24,r[0],26,INK);E('rect',{x:BX,y:r[1],width:BW,height:34,rx:6,fill:GRID});
- return [E('rect',{x:BX,y:r[1],width:0,height:34,rx:6,fill:r[2]}),T(0,r[1]+27,'',26,INK)]});
-E('line',{x1:RX,x2:W-30,y1:310,y2:310,stroke:SOFT,'stroke-width':2});
-T(RX,360,'r = T × (0,2 + 0,8·Ä) × Q',28,INK,'start',700);E('rect',{x:BX,y:382,width:BW,height:40,rx:6,fill:GRID});
-const rb=E('rect',{x:BX,y:382,width:0,height:40,rx:6,fill:INK}),rv=T(0,412,'',30,INK,'start',700);T(RX,412,'multipliziert',26,INK);
-T(RX,474,'addiert (Mittel)',26,SOFT);E('rect',{x:BX,y:448,width:BW,height:34,rx:6,fill:GRID});
-const ab=E('rect',{x:BX,y:448,width:0,height:34,rx:6,fill:SOFT}),av=T(0,474,'',26,SOFT);
-const msg=T(RX,528,'',26,RED,'start',700);
-const SC=[{n:'Fall 1: läuft gut (0,5 m/s)',v:.5,a:.8,q:.74,m:''},
- {n:'Fall 2: steht still',v:0,a:.3,q:1,m:'Addiert würde Stillstehen lohnen!'},
- {n:'Fall 3: viel zu schnell (1,0 m/s)',v:1.0,a:.8,q:.74,m:''},
- {n:'Fall 4: wackelt stark (Σ c·p = 1,5)',v:.6,a:.8,q:.22,m:''},
- {n:'Fall 5: Sturz',v:.35,a:.8,q:0,m:'Sturz: Übung endet, −10 Punkte',f:1}];
-const DW=4.2,TR=1.0;
-loop(s=>{const n=SC.length,k=Math.floor(s/DW)%n,p=ease((s%DW)/TR),A0=SC[(k+n-1)%n],B=SC[k];
- const v=A0.v+(B.v-A0.v)*p,a=A0.a+(B.a-A0.a)*p,q=A0.q+(B.q-A0.q)*p,Tv=Tf(v),F=.2+.8*a,r=Tv*F*q,ad=(Tv+F+q)/3;
- scen.textContent=B.n;A(dot,{cx:vx(v),cy:ty(Tv)});A(dl,{x:vx(v),y:ty(Tv)-26});dl.textContent='T = '+de(Tv);
- [Tv,F,q].forEach((x,i)=>{A(bars[i][0],{width:BW*x});A(bars[i][1],{x:BX+BW*x+12});bars[i][1].textContent=de(x)});
- A(rb,{width:BW*r});A(rv,{x:BX+BW*r+12});rv.textContent=(B.f&&p>.9)?'−10':de(r);A(rv,{fill:(B.f&&p>.9)?RED:INK});
- A(ab,{width:BW*ad});A(av,{x:BX+BW*ad+12});av.textContent=de(ad);msg.textContent=p>.9?B.m:''});
+const X0=90,X1=960,Y0=430,Y1=100,X=v=>X0+v/1.2*(X1-X0),Y=t=>Y0-(Y0-Y1)*t,Tf=v=>Math.exp(-Math.pow((v-.6)/.4,2));
+T(20,36,'T · Tempo-Treue bei Soll 0,6 m/s',30,INK,'start',700);
+[0,.5,1].forEach(t=>{E('line',{x1:X0,x2:X1,y1:Y(t),y2:Y(t),stroke:GRID,'stroke-width':2});T(X0-14,Y(t)+9,de(t,1),24,SOFT,'end')});
+[0,.3,.6,.9,1.2].forEach(v=>T(X(v),468,de(v,1),24,SOFT,'middle'));T((X0+X1)/2,512,'Ist-Tempo in m/s',24,SOFT,'middle');
+E('line',{x1:X(.6),x2:X(.6),y1:Y0,y2:Y1-6,stroke:SOFT,'stroke-width':2,'stroke-dasharray':'8 8'});
+curve(Tf,0,1.2,X,Y,BLU,6);
+dot(X(.6),Y(1),GRN);T(X(.6),Y(1)-24,'genau richtig: 1,00',26,GRN,'middle',700);
+dot(X(.5),Y(Tf(.5)),AMB);T(X(.5)-20,Y(Tf(.5))+8,'0,5 m/s: 0,94',26,AMB,'end',700);
+dot(X(1.0),Y(Tf(1.0)),SOFT);T(X(1.0)+22,Y(Tf(1.0))-6,'1,0 m/s: 0,37',26,SOFT,'start',700);
+dot(X(0),Y(Tf(0)),RED);T(X(0)+10,Y(Tf(0))-40,'steht: 0,11',26,RED,'start',700);
 </script></body></html></x-embed>
-<p class="small fm-note r" style="--i:3">Drehung genauso: τ′ = 0,5·|ω soll| + 0,15 rad/s · Stillstehen bei Soll 0,6 m/s: T ≈ 0,11 · Sturz: −10 Punkte und Ende der Übung</p>
-<aside>Die Lauf-Belohnung in fünf Fällen. Links die Tempo-Treue T als Glockenkurve: Bei genau 0,6 Meter pro Sekunde gibt es 1, bei 0,4 daneben – das ist Tau – noch 37 Prozent. Tau wächst mit dem Soll-Tempo, bei Drehungen gilt dasselbe mit Tau-Strich gleich 0,5 mal Soll-Drehung plus 0,15. Rechts die drei Faktoren und ihr Produkt. Fall 1, läuft gut: 0,94 mal 0,84 mal 0,74 gibt 0,58. Fall 2, steht still: T fällt auf 0,11, das Produkt auf fast null. Der graue Balken zeigt, was beim Addieren herauskäme: über die Hälfte der Punkte fürs Nichtstun – genau die Stillstand-Falle. Fall 3, zu schnell: T sinkt auf 0,37. Fall 4, wackelt: Q fällt auf 0,22. Fall 5, Sturz: Die Übung endet sofort und es gibt minus zehn Punkte.</aside>
+<div class="fm-steps" style="left:1180px; top:300px; width:612px">
+<div class="fm-step fragment " data-fragment-index="1"><p class="fm-k">r = T × (0,2 + 0,8·Ä) × Q</p><p class="fm-t">Drei Noten zwischen 0 und 1, multipliziert, 50-mal pro Sekunde.</p></div>
+<div class="fm-step fragment fm-amb" data-fragment-index="2"><p class="fm-k">Läuft gut</p><p class="fm-t">0,94 × 0,84 × 0,74 = <b>0,58</b> Punkte</p></div>
+<div class="fm-step fragment fm-red" data-fragment-index="3"><p class="fm-k">Steht still</p><p class="fm-t">0,11 × 0,44 × 1,00 = <b>0,05</b> Punkte. Addiert wären es 0,52 – Stillstehen würde sich lohnen.</p></div>
+<div class="fm-step fragment fm-red" data-fragment-index="4"><p class="fm-k">Sturz</p><p class="fm-t">Die Übung endet sofort: <b>−10</b> Punkte.</p></div>
+</div>
+<aside>Eine Folie, vier Klicks. Links die Tempo-Treue T: Läuft das Tier so schnell wie bestellt? Genau richtig gibt 1, bei 0,5 statt 0,6 Meter pro Sekunde 0,94, wer steht, nur 0,11. Drehungen werden genauso bewertet. Klick: Die Formel. Drei Noten zwischen null und eins werden multipliziert: Tempo-Treue, Tierähnlichkeit und Qualität. Klick: Läuft gut – 0,94 mal 0,84 mal 0,74 ergibt 0,58 Punkte. Klick: Steht still – die Tempo-Note ist klein, also ist das Produkt fast null. Hätte ich addiert, gäbe es über die Hälfte der Punkte fürs Nichtstun. Klick: Ein Sturz beendet die Übung und kostet zehn Punkte.</aside>
 </section>
