@@ -1,0 +1,41 @@
+<section id="f-test" class="forest">
+<p class="eyebrow r" style="--i:0">Anhang · Formel 4</p>
+<h2 class="r" style="--i:1">So entsteht eine Lauf-Qualität</h2>
+<x-embed aria-label="Animation: Drei Kurven für Tempo, Rumpf und Takt. Blau der DC Version 12, orange das Myrranox Version 10 wandern auf ihre Werte. Darunter werden die drei Faktoren multipliziert: DC 61,6 Prozent, Myrranox 26,5 Prozent." style="position:absolute; left:128px; top:300px; width:1664px; height:540px"><!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif}svg{display:block}</style></head><body><svg id="s" width="1664" height="540" viewBox="0 0 1664 540"></svg><script>
+const W=1664,NS='http://www.w3.org/2000/svg';const S=document.getElementById('s');
+function E(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||S).appendChild(e);return e}
+function T(x,y,s,sz,c,anc,w){const e=E('text',{x:x,y:y,'font-size':sz||26,fill:c||INK,'text-anchor':anc||'start','font-weight':w||400});e.textContent=s;return e}
+function A(e,a){for(const k in a)e.setAttribute(k,a[k])}
+const INK='#ECE7D9',SOFT='#AFC2BA',AMB='#E59A1E',BLU='#86AEE6',RED='#E0624F',GRN='#8FC4A8',GRID='rgba(236,231,217,.16)';
+const de=(v,d)=>(d===undefined?v.toFixed(2):v.toFixed(d)).replace('.',',').replace('-','−');
+const sg=(v,d)=>(v>=0?'+':'')+de(v,d);
+const ease=t=>t<=0?0:t>=1?1:(t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2);
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+let t0=null;function loop(f){function k(ts){if(t0===null)t0=ts;f((ts-t0)/1000);requestAnimationFrame(k)}f(0);requestAnimationFrame(k)}
+
+const P=[{x:20,t:'Tempo',f:'exp(−((v−0,6)/0,3)²)',mx:1.2,ax:'v in m/s',tk:[0,.3,.6,.9,1.2],g:v=>Math.exp(-Math.pow((v-.6)/.3,2)),dc:.63,my:.652,u:1},
+ {x:570,t:'Rumpf',f:'exp(−Wippen / 4 cm)',mx:8,ax:'Wippen in cm',tk:[0,2,4,6,8],g:b=>Math.exp(-b/4),dc:1.85,my:1.05,u:0},
+ {x:1120,t:'Takt',f:'exp(−Streuung / 40 %)',mx:100,ax:'Streuung der Schrittdauer in %',tk:[0,25,50,75,100],g:c=>Math.exp(-c/40),dc:.4,my:41,u:0}];
+const PW=420,Y0=290,Y1=95;
+P.forEach(p=>{const X=v=>p.x+60+v/p.mx*PW,Y=q=>Y0-(Y0-Y1)*q;p.X=X;p.Y=Y;
+ T(p.x+60,30,p.t+' = '+p.f,24,INK,'start',700);
+ [0,1].forEach(q=>{E('line',{x1:p.x+60,x2:p.x+60+PW,y1:Y(q),y2:Y(q),stroke:GRID,'stroke-width':2});T(p.x+48,Y(q)+9,de(q,0),24,SOFT,'end')});
+ p.tk.forEach(v=>T(X(v),324,p.u?de(v,1):String(v),24,SOFT,'middle'));T(p.x+60+PW/2,360,p.ax,24,SOFT,'middle');
+ let d='';for(let i=0;i<=100;i++){const v=p.mx*i/100;d+=(d?'L':'M')+X(v).toFixed(1)+' '+Y(p.g(v)).toFixed(1)}
+ E('path',{d:d,fill:'none',stroke:SOFT,'stroke-width':5});
+ p.cd=E('circle',{r:13,fill:BLU,stroke:'#1C302A','stroke-width':4});p.cm=E('circle',{r:13,fill:AMB,stroke:'#1C302A','stroke-width':4});
+ p.ld=T(0,0,'',26,BLU,'middle',700);p.lm=T(0,0,'',26,AMB,'middle',700)});
+const rows=[{y:420,n:'DC v12 ★',c:BLU,k:'dc',q:.616},{y:492,n:'Myrranox v10 ★',c:AMB,k:'my',q:.265}];
+rows.forEach(r=>{T(40,r.y+26,r.n,28,r.c,'start',700);r.eq=T(330,r.y+26,'',28,INK);E('rect',{x:1120,y:r.y,width:500,height:36,rx:6,fill:GRID});
+ r.b=E('rect',{x:1120,y:r.y,width:0,height:36,rx:6,fill:r.c});r.v=T(0,r.y+28,'',28,INK,'start',700)});
+const CY=11;
+loop(s=>{const c=s%CY;
+ P.forEach((p,i)=>{const f=ease((c-.4-i*.9)/1.6);[['dc',p.cd,p.ld,0],['my',p.cm,p.lm,0]].forEach(([k,ci,la,dx])=>{
+  const v=p[k]*f,q=p.g(v);A(ci,{cx:p.X(v),cy:p.Y(q)});A(la,{x:p.X(v)+dx,y:p.Y(q)+(k==='dc'?-24:46)});la.textContent=f>0?de(q):''})});
+ rows.forEach((r,j)=>{const fs=P.map(p=>p.g(p[r.k])),n=Math.floor(cl((c-4.2-j*.4)/.7,0,4));
+  r.eq.textContent=fs.slice(0,Math.min(n,3)).map(x=>de(x)).join(' × ')+(n>=4?'  =':'');
+  const g=ease((c-7-j*.5)/1.2);A(r.b,{width:500*r.q*g});A(r.v,{x:1120+500*r.q*g+12});r.v.textContent=g>0?de(100*r.q*g,1)+' %':''})});
+</script></body></html></x-embed>
+<p class="small fm-note r" style="--i:3">Fester Test für alle 363 Gehirne: gehen mit 0,6 m/s, gleiche Startbedingungen · jeder Sturz halbiert das Ergebnis</p>
+<aside>Die Lauf-Qualität aus dem gemeinsamen Test, nachgerechnet an den beiden freigegebenen Gehirnen. Tempo: Der DC liegt nur 3 Zentimeter pro Sekunde daneben, 0,99. Rumpf: Er wippt 1,8 Zentimeter, 0,63. Takt: Seine Schrittdauer schwankt kaum, 0,99. Zusammen 61,6 Prozent. Das Myrranox: Tempo 0,97 und Rumpf 0,77 sind gut, aber seine Schrittdauer schwankt um 41 Prozent – Takt nur 0,36. Deshalb 26,5 Prozent. Der Test misst nicht, ob alle Beine benutzt werden; er ist bewusst einfach und für alle Versionen gleich.</aside>
+</section>

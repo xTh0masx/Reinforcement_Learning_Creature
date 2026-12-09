@@ -333,3 +333,6 @@ section.divider .lead { margin-top: 24px; }
 .tl-sage { background: #8FC4A8; }
 .tl-v { font-size: 24px; color: var(--soft); text-align: center; white-space: nowrap; }
 .tl-note { margin-top: 32px; }
+
+/* appendix formula slides */
+.fm-note { position: absolute; left: 128px; top: 872px; width: 1664px; }

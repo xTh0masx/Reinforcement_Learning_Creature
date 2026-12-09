@@ -1,0 +1,35 @@
+<section id="f-ppo" class="forest">
+<p class="eyebrow r" style="--i:0">Anhang · Formel 3</p>
+<h2 class="r" style="--i:1">PPO: kleine, sichere Lernschritte</h2>
+<x-embed aria-label="Animation: Zwei Diagramme der PPO-Zielfunktion über dem Verhältnis r. Links eine gute Aktion, die Linie wird oberhalb von 1,2 flach. Rechts eine schlechte Aktion, die Linie wird unterhalb von 0,8 flach. Ein Punkt wandert über r." style="position:absolute; left:128px; top:300px; width:1664px; height:540px"><!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden;font-family:'Segoe UI',Arial,sans-serif}svg{display:block}</style></head><body><svg id="s" width="1664" height="540" viewBox="0 0 1664 540"></svg><script>
+const W=1664,NS='http://www.w3.org/2000/svg';const S=document.getElementById('s');
+function E(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||S).appendChild(e);return e}
+function T(x,y,s,sz,c,anc,w){const e=E('text',{x:x,y:y,'font-size':sz||26,fill:c||INK,'text-anchor':anc||'start','font-weight':w||400});e.textContent=s;return e}
+function A(e,a){for(const k in a)e.setAttribute(k,a[k])}
+const INK='#ECE7D9',SOFT='#AFC2BA',AMB='#E59A1E',BLU='#86AEE6',RED='#E0624F',GRN='#8FC4A8',GRID='rgba(236,231,217,.16)';
+const de=(v,d)=>(d===undefined?v.toFixed(2):v.toFixed(d)).replace('.',',').replace('-','−');
+const sg=(v,d)=>(v>=0?'+':'')+de(v,d);
+const ease=t=>t<=0?0:t>=1?1:(t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2);
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+let t0=null;function loop(f){function k(ts){if(t0===null)t0=ts;f((ts-t0)/1000);requestAnimationFrame(k)}f(0);requestAnimationFrame(k)}
+
+const R0=.4,R1=1.8;
+function plot(x0,adv,col,title,flatTxt,fx){const x1=x0+700,y0=430,y1=110,lo=adv>0?.3:-1.9,hi=adv>0?1.9:-.3;
+ const X=r=>x0+(r-R0)/(R1-R0)*(x1-x0),Y=v=>y0-(v-lo)/(hi-lo)*(y0-y1);
+ T(x0,34,title,28,col,'start',700);
+ E('rect',{x:X(.8),y:y1-10,width:X(1.2)-X(.8),height:y0-y1+10,fill:'rgba(143,196,168,.14)'});
+ T((X(.8)+X(1.2))/2,y1+24,'±20 %',24,GRN,'middle',700);
+ [.6,.8,1,1.2,1.4,1.6].forEach(r=>T(X(r),466,de(r,1),24,SOFT,'middle'));T((x0+x1)/2,506,'r = π neu / π alt',24,SOFT,'middle');
+ [lo+.1,(lo+hi)/2,hi-.1].forEach(v=>{E('line',{x1:x0,x2:x1,y1:Y(v),y2:Y(v),stroke:GRID,'stroke-width':2});T(x0-12,Y(v)+9,de(v,1),24,SOFT,'end')});
+ const L=r=>Math.min(r*adv,cl(r,.8,1.2)*adv);let d1='',d2='';
+ for(let r=R0;r<=R1+1e-6;r+=.02){d1+=(d1?'L':'M')+X(r).toFixed(1)+' '+Y(r*adv).toFixed(1);d2+=(d2?'L':'M')+X(r).toFixed(1)+' '+Y(L(r)).toFixed(1)}
+ E('path',{d:d1,fill:'none',stroke:SOFT,'stroke-width':3,'stroke-dasharray':'10 8'});E('path',{d:d2,fill:'none',stroke:col,'stroke-width':7});
+ T(X(fx),Y(L(fx))+40,flatTxt,24,col,'middle',700);
+ const h=E('circle',{r:11,fill:'none',stroke:SOFT,'stroke-width':3}),p=E('circle',{r:14,fill:col,stroke:'#1C302A','stroke-width':4}),lab=T(x0,72,'',26,INK);
+ return r=>{A(h,{cx:X(r),cy:Y(r*adv)});A(p,{cx:X(r),cy:Y(L(r))});lab.textContent='r = '+de(r)+' · ohne Grenze '+de(r*adv)+' · PPO nimmt '+de(L(r))}}
+const fa=plot(110,1,AMB,'Gute Aktion: Â = +1','flach: lohnt nicht',1.5),fb=plot(940,-1,BLU,'Schlechte Aktion: Â = −1','flach: lohnt nicht',.58);
+loop(s=>{const r=1.1+.62*Math.sin(s*2*Math.PI/9);fa(r);fb(r)});
+</script></body></html></x-embed>
+<p class="small fm-note r" style="--i:3">Â, der Vorteil, kommt aus GAE: δ = r + γ·V(s′) − V(s) und Â = δ + γλ·δ′ + (γλ)²·δ″ + … mit λ = 0,95</p>
+<aside>So funktioniert die Clip-Formel von PPO. r sagt, um wie viel wahrscheinlicher das neue Gehirn eine Aktion wählt als das alte. Links eine gute Aktion, Vorteil plus eins: Je öfter das Gehirn sie wählt, desto besser – aber nur bis plus 20 Prozent. Danach ist die Linie flach, mehr bringt keinen Gewinn. Gestrichelt wäre es ohne Grenze. Rechts eine schlechte Aktion, Vorteil minus eins: Seltener wählen ist gut, aber nur bis minus 20 Prozent. Das Minimum nimmt immer die vorsichtigere Schätzung. So kann ein einzelner Lernschritt ein gut laufendes Gehirn nicht kaputt machen. Der Vorteil selbst kommt aus GAE: der Überraschung, wie viel besser es lief als der Critic erwartet hat, über die nächsten Schritte gewichtet.</aside>
+</section>
